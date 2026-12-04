@@ -1,1 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova — Broadside</title>
+<style>
+:root{--bg:#0a0908;--ink:#ECE6DE;--mute:#6b655f;--dim:#48433e;--line:#221f1d;--line2:#332f2c;--acc:#FF6A00;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--acc);color:var(--bg)}
+:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:15px}
+body::before{content:"";position:fixed;inset:14px;pointer-events:none;z-index:9999;
+background:
+linear-gradient(var(--line2) 0 0) left top/10px 1px no-repeat,
+linear-gradient(var(--line2) 0 0) left top/1px 10px no-repeat,
+linear-gradient(var(--line2) 0 0) right top/10px 1px no-repeat,
+linear-gradient(var(--line2) 0 0) right top/1px 10px no-repeat,
+linear-gradient(var(--line2) 0 0) left bottom/10px 1px no-repeat,
+linear-gradient(var(--line2) 0 0) left bottom/1px 10px no-repeat,
+linear-gradient(var(--line2) 0 0) right bottom/10px 1px no-repeat,
+linear-gradient(var(--line2) 0 0) right bottom/1px 10px no-repeat}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:28px 22px;display:flex;flex-direction:column;justify-content:space-between;z-index:100}
+.rail .logo{font-weight:800;font-size:1.05rem;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.rail .logo b{color:var(--acc);font-size:1.4rem;line-height:1}
+.rail .close{display:none;margin-left:auto;background:none;border:none;color:var(--mute);font-size:1.4rem;cursor:pointer;line-height:1;padding:0}
+.rail ol{list-style:none;margin-top:48px;font-family:var(--mono);font-size:.7rem;color:var(--mute)}
+.rail ol a{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);transition:.2s;color:inherit;letter-spacing:.04em}
+.rail ol a:hover{color:var(--ink)}
+.rail ol a span{color:var(--acc);opacity:0;transition:.2s;font-size:.85rem}
+.rail ol a:hover span{opacity:1}
+.rail .foot{font-family:var(--mono);font-size:.62rem;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;line-height:1.8}
+.topbar{display:flex;align-items:center;gap:20px;padding:18px 40px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+.topbar .burger{display:none}
+.tag{font-family:var(--mono);font-size:.62rem;color:var(--mute);letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
+.topbar .spacer{flex:1}
+.topbar a.txt{font-size:.82rem;color:var(--mute);transition:.2s}
+.topbar a.txt:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;border-bottom:1px solid var(--line)}
+.hero-copy{padding:64px 40px 56px;border-right:1px solid var(--line);min-width:0}
+.hero .kicker{font-family:var(--mono);font-size:.66rem;color:var(--mute);letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.hero .kicker b{width:24px;height:1px;background:var(--acc)}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.5rem);line-height:.94;letter-spacing:-.05em;font-weight:700}
+.hero h1 .serif{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--acc);letter-spacing:-.03em}
+.hero .lede{margin-top:28px;color:var(--mute);font-size:.92rem;max-width:40ch}
+.hero .lede strong{color:var(--ink);font-weight:500}
+.hero .cta{margin-top:32px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero .link{font-family:var(--mono);font-size:.68rem;color:var(--mute);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--line2);padding-bottom:3px;transition:.2s}
+.hero .link:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.specimen{padding:64px 40px 56px;display:flex;flex-direction:column;min-width:0}
+.spec-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:var(--mute);letter-spacing:.16em;text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.spec-head span:last-child{color:var(--acc)}
+.spec-stage{position:relative;padding:56px 20px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.spec-stage .reg{position:absolute;width:9px;height:9px;border:1px solid var(--line2)}
+.spec-stage .reg.tl{top:12px;left:12px;border-right:none;border-bottom:none}
+.spec-stage .reg.tr{top:12px;right:12px;border-left:none;border-bottom:none}
+.spec-stage .reg.bl{bottom:12px;left:12px;border-right:none;border-top:none}
+.spec-stage .reg.br{bottom:12px;right:12px;border-left:none;border-top:none}
+.spec-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.68rem;margin-top:18px}
+.spec-table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--mute);letter-spacing:.06em}
+.spec-table td:first-child{text-transform:uppercase;letter-spacing:.16em;color:var(--dim);width:50%}
+.spec-table td:last-child{color:var(--ink);text-align:right}
+.spec-table tr:last-child td{border-bottom:none}
+.btn{font:inherit;font-size:.82rem;font-weight:500;padding:.62rem 1rem;border-radius:2px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .1s;display:inline-flex;align-items:center;gap:8px;letter-spacing:.01em;line-height:1.2}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#0a0908;font-weight:600}
+.btn-p:hover{background:#ff8124;border-color:#ff8124}
+.btn-s:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-o{border-color:var(--acc);color:var(--acc)}
+.btn-o:hover{background:var(--acc);color:#0a0908}
+.btn-i{width:36px;height:36px;padding:0;justify-content:center}
+section{padding:0 40px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+section[data-n]::before{content:attr(data-n);position:absolute;top:-24px;right:30px;font-family:var(--mono);font-size:clamp(6rem,13vw,10rem);font-weight:700;line-height:.8;letter-spacing:-.06em;color:rgba(236,230,222,.022);pointer-events:none;user-select:none}
+.sec-head{display:flex;align-items:baseline;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative;z-index:1}
+.sec-head .num{font-family:var(--mono);font-size:.66rem;color:var(--acc);letter-spacing:.1em}
+.sec-head h2{font-size:.95rem;font-weight:600;letter-spacing:-.01em}
+.sec-head .note{margin-left:auto;font-family:var(--mono);font-size:.62rem;color:var(--mute);letter-spacing:.16em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);position:relative;z-index:1}
+.cell{grid-column:span 4;border-right:1px solid var(--line);border-top:1px solid var(--line);padding:28px 24px;transition:background .2s;position:relative}
+.cell:last-child{border-right:none}
+.cell:hover{background:#0d0b0a}
+.cell:hover::after{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--acc)}
+.cell.w{grid-column:span 6}
+.cell.full{grid-column:span 12;border-right:none}
+.cell .idx{font-family:var(--mono);font-size:.62rem;color:var(--mute);letter-spacing:.14em;margin-bottom:18px;display:flex;justify-content:space-between;text-transform:uppercase}
+.cell .idx b{color:var(--acc);font-weight:400}
+.cell h3{font-size:1rem;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+.cell p{color:var(--mute);font-size:.82rem;margin-bottom:22px}
+.field{width:100%;background:transparent;border:1px solid var(--line2);border-radius:2px;color:var(--ink);font:inherit;font-size:.84rem;padding:.68rem .85rem;transition:border-color .2s}
+.field::placeholder{color:var(--dim)}
+.field:hover{border-color:#403b36}
+.field:focus{outline:none;border-color:var(--acc)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--line2);color:var(--mute);border-radius:2px}
+.pill.a{border-color:var(--acc);color:var(--acc)}
+.manifesto{background:var(--acc);color:#0a0908;padding:56px 40px;border-bottom:1px solid var(--line);position:relative}
+.manifesto .mhead{display:flex;align-items:baseline;gap:20px;padding-bottom:20px;border-bottom:1px solid rgba(10,9,8,.22);font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;flex-wrap:wrap}
+.manifesto .mhead .note{margin-left:auto;opacity:.65}
+.manifesto .body{padding-top:36px;font-size:clamp(1.5rem,3.2vw,2.4rem);line-height:1.15;letter-spacing:-.03em;font-weight:600;max-width:940px}
+.manifesto .body em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+footer{padding:60px 40px 32px}
+.foot-line{font-size:clamp(3rem,10vw,7.5rem);font-weight:700;letter-spacing:-.06em;line-height:.82;margin-bottom:44px;color:#161311}
+.foot-line em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--acc)}
+.foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-top:1px solid var(--line);padding-top:22px;font-family:var(--mono);font-size:.64rem;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.foot-row nav{display:flex;gap:22px}
+.foot-row a:hover{color:var(--acc)}
+@media(max-width:960px){
+.hero{grid-template-columns:1fr}
+.hero-copy{border-right:none;border-bottom:1px solid var(--line);padding:48px 24px 44px}
+.specimen{padding:44px 24px}
+.cell,.cell.w,.cell.full{grid-column:span 12;border-right:none}
+}
+@media(max-width:720px){
+.shell{grid-template-columns:1fr}
+.rail{display:none;position:fixed;inset:0;background:var(--bg);padding:24px}
+.rail.open{display:flex}
+.rail .close{display:block}
+.topbar{padding:14px 20px}
+.topbar .burger{display:inline-flex}
+section{padding:0 20px}
+.manifesto{padding:44px 20px}
+footer{padding:44px 20px 28px}
+body::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail" id="rail">
+<div>
+<div class="logo"><b>■</b> NOVA <button class="close" id="close" aria-label="Close">×</button></div>
+<ol>
+<li><a href="#">Overview <span>→</span></a></li>
+<li><a href="#">Tokens <span>→</span></a></li>
+<li><a href="#">Buttons <span>→</span></a></li>
+<li><a href="#">Fields <span>→</span></a></li>
+<li><a href="#">Tags <span>→</span></a></li>
+<li><a href="#">Surfaces <span>→</span></a></li>
+</ol>
+</div>
+<div class="foot">v2.0 / MIT<br>© 2025</div>
+</aside>
 
+<div class="main">
+<div class="topbar">
+<button class="btn btn-i burger" id="burger" aria-label="Menu">☰</button>
+<span class="tag">Specimen</span>
+<span class="spacer"></span>
+<a class="txt" href="#">Docs</a>
+<a class="txt" href="#">Changelog</a>
+<a class="btn btn-p" href="#" style="margin-left:12px">Download</a>
+</div>
+
+<div class="hero">
+<div class="hero-copy">
+<div class="kicker"><b></b>Broadside — Vol. 02</div>
+<h1>Design a system,<br>not a <span class="serif">screensaver</span>.</h1>
+<p class="lede">A flat, editorial foundation. <strong>Hairline rules, monospaced labels, and one accent used with intent.</strong> Every component is a bordered cell. Nothing glows. Nothing blurs.</p>
+<div class="cta">
+<button class="btn btn-p">Get the template →</button>
+<a class="link" href="#">Read the spec</a>
+</div>
+</div>
+<div class="specimen">
+<div class="spec-head"><span>Specimen</span><span>04 / Button</span></div>
+<div class="spec-stage">
+<span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
+<button class="btn btn-p" style="font-size:.88rem;padding:.8rem 1.3rem">Deploy →</button>
+</div>
+<table class="spec-table">
+<tr><td>fill</td><td>#FF6A00</td></tr>
+<tr><td>ink</td><td>#0A0908</td></tr>
+<tr><td>radius</td><td>2px</td></tr>
+<tr><td>tracking</td><td>+0.01em</td></tr>
+<tr><td>height</td><td>36px</td></tr>
+</table>
+</div>
+</div>
+
+<section data-n="01">
+<div class="sec-head"><span class="num">01</span><h2>Buttons</h2><span class="note">4 variants · 2 states</span></div>
+<div class="grid">
+<div class="cell w">
+<div class="idx"><span>Primary</span><b>1.1</b></div>
+<h3>Weight, not glow.</h3>
+<p>Hierarchy is carried by fill and border — never by shadow.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-p">Deploy →</button>
+<button class="btn btn-s">Cancel</button>
+<button class="btn btn-o">Docs</button>
+<button class="btn btn-i" aria-label="More">＋</button>
+</div>
+</div>
+<div class="cell w">
+<div class="idx"><span>Sizes</span><b>1.2</b></div>
+<h3>Same shape at every scale.</h3>
+<p>Compact, default, comfortable, icon-only.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button class="btn btn-p" style="padding:.4rem .7rem;font-size:.72rem">Small</button>
+<button class="btn btn-p">Default</button>
+<button class="btn btn-p" style="padding:.85rem 1.2rem">Comfortable</button>
+<button class="btn btn-i btn-p" aria-label="Add">＋</button>
+</div>
+</div>
+</div>
+</section>
+
+<div class="manifesto">
+<div class="mhead"><span>✦ Manifesto</span><span class="note">A note on restraint</span></div>
+<div class="body">A design system isn't a collection of effects. It's a set of decisions — <em>and the courage to leave things out</em>.</div>
+</div>
+
+<section data-n="02">
+<div class="sec-head"><span class="num">02</span><h2>Fields</h2><span class="note">Flat · bordered · one focus state</span></div>
+<div class="grid">
+<div class="cell">
+<div class="idx"><span>Text</span><b>2.1</b></div>
+<h3>Input</h3>
+<input class="field" type="text" placeholder="Workspace name">
+</div>
+<div class="cell">
+<div class="idx"><span>Search</span><b>2.2</b></div>
+<h3>Search</h3>
+<input class="field" type="search" placeholder="Search components…">
+</div>
+<div class="cell">
+<div class="idx"><span>Stack</span><b>2.3</b></div>
+<h3>Compose</h3>
+<input class="field" type="email" placeholder="you@example.com" style="margin-bottom:8px">
+<button class="btn btn-p" style="width:100%;justify-content:center">Continue</button>
+</div>
+</div>
+</section>
+
+<section data-n="03">
+<div class="sec-head"><span class="num">03</span><h2>Tags &amp; status</h2><span class="note">Mono · uppercase · bordered</span></div>
+<div class="grid">
+<div class="cell full">
+<div class="pills">
+<span class="pill a">● Active</span>
+<span class="pill">Draft</span>
+<span class="pill">v2.0</span>
+<span class="pill">Beta</span>
+<span class="pill">Deprecated</span>
+<span class="pill a">● Deployed</span>
+</div>
+</div>
+</div>
+</section>
+
+<section data-n="04">
+<div class="sec-head"><span class="num">04</span><h2>Surfaces</h2><span class="note">Cells · hairlines · no radius</span></div>
+<div class="grid">
+<div class="cell">
+<div class="idx"><span>Card</span><b>4.1</b></div>
+<h3>Quiet by default.</h3>
+<p>Hover draws an accent hairline — no lift, no glow.</p>
+<button class="btn btn-s">Open</button>
+</div>
+<div class="cell">
+<div class="idx"><span>Card</span><b>4.2</b></div>
+<h3>Same shape, new intent.</h3>
+<p>Swap accent borders for emphasis without extra weight.</p>
+<button class="btn btn-o">Open</button>
+</div>
+<div class="cell">
+<div class="idx"><span>Card</span><b>4.3</b></div>
+<h3>Composable.</h3>
+<p>Fields, tags and buttons compose in any combination.</p>
+<button class="btn btn-p">Open</button>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="foot-line">Flat,<br><em>but alive</em>.</div>
+<div class="foot-row">
+<span>© 2025 Nova — placeholder content</span>
+<nav><a href="#">Docs</a><a href="#">Changelog</a><a href="#">Contact</a></nav>
+</div>
+</footer>
+</div>
+</div>
+<script>
+const rail=document.getElementById('rail');
+document.getElementById('burger').onclick=()=>rail.classList.add('open');
+document.getElementById('close').onclick=()=>rail.classList.remove('open');
+rail.querySelectorAll('a').forEach(a=>a.onclick=()=>rail.classList.remove('open'));
+</script>
+</body>
+</html>
